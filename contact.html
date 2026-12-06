@@ -1451,5 +1451,28 @@
       });
     }
   </script>
+<script>
+  // A planner brief is transferred only after the visitor chooses to open this form.
+  (function () {
+    try {
+      const brief = sessionStorage.getItem('yawmaticPlannerBrief');
+      const business = sessionStorage.getItem('yawmaticPlannerBusiness');
+      if (!brief) return;
+      const details = document.getElementById('disc-details');
+      const company = document.getElementById('disc-company');
+      if (details && !details.value) {
+        details.value = brief;
+        details.dispatchEvent(new Event('input', { bubbles: true }));
+        const note = document.createElement('p');
+        note.textContent = 'Your Website Planner brief is ready below. Review and edit it before submitting.';
+        note.style.cssText = 'color:#FF8B5A;font-size:0.95rem;line-height:1.5;margin:0 0 16px';
+        details.parentElement.insertBefore(note, details);
+      }
+      if (company && business && !company.value) company.value = business;
+      sessionStorage.removeItem('yawmaticPlannerBrief');
+      sessionStorage.removeItem('yawmaticPlannerBusiness');
+    } catch (e) { /* the contact form remains usable without browser storage */ }
+  })();
+</script>
 </body>
 </html>
