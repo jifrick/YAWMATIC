@@ -16,6 +16,10 @@
       "destination": "/products.html"
     },
     {
+      "source": "/skills",
+      "destination": "/skills.html"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },

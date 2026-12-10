@@ -41,6 +41,7 @@ function highlightActiveLink() {
       '/services.html': '/services',
       '/work.html': '/work',
       '/products.html': '/products',
+      '/skills.html': '/skills',
       '/process.html': '/process',
       '/contact.html': '/contact',
       '/creators.html': '/creators',
@@ -158,6 +159,7 @@ document.addEventListener('click', (e) => {
       '/services': '/services.html',
       '/work': '/work.html',
       '/products': '/products.html',
+      '/skills': '/skills.html',
       '/process': '/process.html',
       '/contact': '/contact.html',
       '/creators': '/creators.html',
@@ -2581,8 +2583,9 @@ function injectMobileNav() {
           <li><a href="/services" class="mobile-menu__link"><span class="mobile-menu__num">03</span><span class="mobile-menu__text">Services</span></a></li>
           <li><a href="/work" class="mobile-menu__link"><span class="mobile-menu__num">04</span><span class="mobile-menu__text">Work</span></a></li>
           <li><a href="/products" class="mobile-menu__link"><span class="mobile-menu__num">05</span><span class="mobile-menu__text">Products</span></a></li>
-          <li><a href="/process" class="mobile-menu__link"><span class="mobile-menu__num">06</span><span class="mobile-menu__text">Process</span></a></li>
-          <li><a href="/creators" class="mobile-menu__link"><span class="mobile-menu__num">07</span><span class="mobile-menu__text">Creators</span></a></li>
+          <li><a href="/skills" class="mobile-menu__link"><span class="mobile-menu__num">06</span><span class="mobile-menu__text">Skills</span></a></li>
+          <li><a href="/process" class="mobile-menu__link"><span class="mobile-menu__num">07</span><span class="mobile-menu__text">Process</span></a></li>
+          <li><a href="/creators" class="mobile-menu__link"><span class="mobile-menu__num">08</span><span class="mobile-menu__text">Creators</span></a></li>
         </ul>
         
         <div class="mobile-menu__cta-wrap">
