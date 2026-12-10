@@ -66,3 +66,4 @@ h1, h2, h3 { font-family: "Syne", "DM Sans", sans-serif; line-height: 1.08; marg
   .skill-contact { margin-left: auto; }
   .skill-hero, .skill-grid { grid-template-columns: 1fr; }
 }
+.skill-library + .skill-library { margin-top: 56px; }
