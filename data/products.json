@@ -1,0 +1,129 @@
+[
+  {
+    "id": "website-planner",
+    "name": "Website Planner",
+    "category": "business",
+    "href": "/website-planner",
+    "description": "Turn your idea into a page map, homepage outline, and launch checklist.",
+    "label": "Plan a website",
+    "featured": true,
+    "visual": [
+      "Home",
+      "Services",
+      "Contact"
+    ]
+  },
+  {
+    "id": "yawmi",
+    "name": "Yawmi Estimate Maker",
+    "category": "business",
+    "href": "https://yawmi.yawmatic.online/",
+    "description": "Create an itemized estimate and download a client-ready PDF.",
+    "label": "Create an estimate",
+    "featured": true,
+    "visual": [
+      "Website design",
+      "Development",
+      "Project total"
+    ]
+  },
+  {
+    "id": "keep",
+    "name": "Yawmatic Keep",
+    "category": "business",
+    "href": "https://keep.yawmatic.online/",
+    "description": "Organize documents and bills on your device and keep track of renewal dates.",
+    "label": "Open Keep",
+    "visual": [
+      "Insurance",
+      "Vehicle documents",
+      "Bills"
+    ]
+  },
+  {
+    "id": "moments",
+    "name": "Yawmatic Moments",
+    "category": "events",
+    "href": "https://moments.yawmatic.online/",
+    "description": "Design an event poster and matching agenda, then export both to share.",
+    "label": "Design an event poster",
+    "featured": true,
+    "visual": [
+      "Studio Night",
+      "Event poster",
+      "Event agenda"
+    ]
+  },
+  {
+    "id": "webinvite",
+    "name": "WebInvite",
+    "category": "events",
+    "href": "https://webinvitein.vercel.app/",
+    "description": "Share a wedding or event website with guests, complete with RSVPs, venue details, and a photo gallery.",
+    "label": "Visit WebInvite",
+    "image": "/assets/projects/webinvite.png"
+  },
+  {
+    "id": "palette",
+    "name": "Yawmatic Palette",
+    "category": "developer",
+    "href": "https://palette.yawmatic.online/",
+    "description": "Build a color palette, check text contrast, and export CSS variables.",
+    "label": "Build a palette",
+    "visual": [
+      "#0F0F10",
+      "#FF5A1F",
+      "#F2F2F2"
+    ]
+  },
+  {
+    "id": "type",
+    "name": "Type Studio",
+    "category": "developer",
+    "href": "https://type.yawmatic.online/",
+    "description": "Pair fonts, preview a responsive type scale, and copy the CSS.",
+    "label": "Explore typography",
+    "visual": [
+      "Aa",
+      "Display / 48 px",
+      "Body / 16 px"
+    ]
+  },
+  {
+    "id": "images",
+    "name": "Image Lab",
+    "category": "developer",
+    "href": "https://images.yawmatic.online/",
+    "description": "Resize, compress, and convert a batch of images in your browser.",
+    "label": "Optimize images",
+    "visual": [
+      "Original",
+      "WebP"
+    ]
+  },
+  {
+    "id": "meta",
+    "name": "Meta Preview",
+    "category": "developer",
+    "href": "https://meta.yawmatic.online/",
+    "description": "Preview how a page could look in search and social shares, then export its metadata.",
+    "label": "Preview page metadata",
+    "visual": [
+      "yoursite.com",
+      "Your page title",
+      "A short description of your page."
+    ]
+  },
+  {
+    "id": "motion",
+    "name": "Motion Studio",
+    "category": "developer",
+    "href": "https://motion.yawmatic.online/",
+    "description": "Create entrance effects, button hovers, and loading animations for the web.",
+    "label": "Create CSS motion",
+    "visual": [
+      "Start",
+      "End"
+    ]
+  }
+]
