@@ -443,7 +443,7 @@ button {
 
 .navbar__menu {
   display: flex;
-  gap: 40px;
+  gap: clamp(14px, 2vw, 40px);
   list-style: none;
 }
 
@@ -3282,3 +3282,5 @@ button {
     cursor: pointer !important;
   }
 }
+
+#contact-form-start { scroll-margin-top: 108px; }

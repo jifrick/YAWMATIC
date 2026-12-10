@@ -63,6 +63,7 @@
 
   <!-- Custom Shared Stylesheet -->
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/products.css">
 
   <!-- Prevent flash of unstyled content and enforce full-screen loader immediately -->
   <style>
@@ -185,6 +186,7 @@
       <li><a href="/about" class="navbar__link magnetic">About</a></li>
       <li><a href="/services" class="navbar__link magnetic">Services</a></li>
       <li><a href="/work" class="navbar__link magnetic">Work</a></li>
+      <li><a href="/products" class="navbar__link magnetic">Products</a></li>
       <li><a href="/process" class="navbar__link magnetic">Process</a></li>
       <li><a href="/creators" class="navbar__link magnetic">Creators</a></li>
     </ul>
@@ -210,7 +212,7 @@
           <span class="fire">Create Impact.</span>
         </h1>
         <p class="hero__subtext">
-          We build digital products, brands and experiences that drive real impact and growth.
+          Yawmatic designs and builds websites, web apps, and digital products for businesses and founders.
         </p>
         <div class="hero__ctas">
           <div class="magnetic-wrap">
@@ -456,7 +458,7 @@
               <li class="work-card__tag">Inventory</li>
               <li class="work-card__tag">Supabase RLS</li>
             </ul>
-            <a href="/creators" class="work-card__link magnetic" aria-label="Explore Rental Book case study on Creators page">
+            <a href="/creators#case-rental-book" class="work-card__link magnetic" aria-label="Read the Rental Book case study">
               <span style="font-size: 1.2rem; font-weight: bold;">→</span>
             </a>
           </div>
@@ -547,6 +549,93 @@
     </div>
   </section>
 
+  <section class="section-padding product-showcase" id="ecosystem" aria-labelledby="ecosystem-title">
+    <div class="product-showcase__body">
+      <h2 class="heading-large" id="ecosystem-title">The Yawmatic Ecosystem</h2>
+      <p class="product-showcase__intro">Try the tools we built for planning websites, quoting projects, and creating event designs.</p>
+      <div class="ecosystem-container product-showcase__hub" aria-hidden="true">
+        <svg class="ecosystem-svg" viewBox="220 72 560 256" aria-hidden="true" focusable="false" id="ecosystem-svg-connectors">
+        <defs>
+          <!-- Glow filter for orbits and connection lines -->
+          <filter id="orbit-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          
+          <!-- Connection line gradients -->
+        </defs>
+
+        <!-- Base thin connecting lines -->
+        
+        <!-- Pulsing overlay energy lines -->
+
+        <!-- Orbit lines -->
+        <path id="orbit-inner-path" d="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" fill="none" class="ecosystem-orbit"/>
+        <path id="orbit-outer-path" d="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" fill="none" class="ecosystem-orbit" stroke-dasharray="4,4"/>
+
+        <!-- Tiny floating energy particles moving slowly around orbits -->
+        <!-- Inner Orbit Particles -->
+        <circle r="2" fill="#FFB84D" filter="url(#orbit-glow)">
+          <animateMotion dur="14s" repeatCount="indefinite" path="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" />
+        </circle>
+        <circle r="1.5" fill="#FFD66B" filter="url(#orbit-glow)">
+          <animateMotion dur="18s" repeatCount="indefinite" path="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" begin="-7s" />
+        </circle>
+
+        <!-- Outer Orbit Particles -->
+        <circle r="2" fill="#FFB84D" filter="url(#orbit-glow)">
+          <animateMotion dur="22s" repeatCount="indefinite" path="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" />
+        </circle>
+        <circle r="1.5" fill="#FFD66B" filter="url(#orbit-glow)">
+          <animateMotion dur="28s" repeatCount="indefinite" path="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" begin="-12s" />
+        </circle>
+      </svg>
+        <div class="ecosystem-node ecosystem-node--center">
+          <div class="ecosystem-node__pulsar"></div>
+          <span class="ecosystem-node__title"><img src="/logo_dark_theme.png" alt="" class="logo-wordmark-img" loading="lazy"></span>
+          <span class="ecosystem-node__desc">Built by Yawmatic</span>
+        </div>
+      </div>
+      <ul class="product-featured-grid" role="list">
+    <!-- products:featured:start -->
+<li class="product-card product-card--compact">
+    <a class="product-card__link" href="/website-planner">
+      <div class="product-card__body">
+        <h3>Website Planner</h3>
+        <p>Turn your idea into a page map, homepage outline, and launch checklist.</p>
+        <span class="product-card__action">Plan a website</span>
+      </div>
+    </a>
+  </li>
+<li class="product-card product-card--compact">
+    <a class="product-card__link" href="https://yawmi.yawmatic.online/">
+      <div class="product-card__body">
+        <h3>Yawmi Estimate Maker</h3>
+        <p>Create an itemized estimate and download a client-ready PDF.</p>
+        <span class="product-card__action">Create an estimate</span>
+      </div>
+    </a>
+  </li>
+<li class="product-card product-card--compact">
+    <a class="product-card__link" href="https://moments.yawmatic.online/">
+      <div class="product-card__body">
+        <h3>Yawmatic Moments</h3>
+        <p>Design an event poster and matching agenda, then export both to share.</p>
+        <span class="product-card__action">Design an event poster</span>
+      </div>
+    </a>
+  </li>
+    <!-- products:featured:end -->
+      </ul>
+      <div class="product-showcase__actions">
+        <a href="/products" class="btn btn--primary products-cta">Explore all products</a>
+      </div>
+    </div>
+  </section>
+
   <!-- 06. PROCESS EXPERIENCE -->
   <section class="section-padding" id="process" style="min-height: 85vh; padding-bottom: 120px;">
     <span class="overline reveal-item">How We Work</span>
@@ -604,87 +693,6 @@
         <p class="timeline-step__content">
           Deploying sites, monitoring performance metrics, executing launch plans, and implementing search engine optimization guidelines to fuel scale.
         </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07. ECOSYSTEM -->
-  <section class="section-padding" id="ecosystem" style="background-color: #0b0b0c;">
-    <h2 class="heading-large reveal-item" style="text-align: center;">The Yawmatic Ecosystem</h2>
-    
-    <div class="ecosystem-container reveal-item">
-      <!-- SVG connectors for Desktop screen sizes -->
-      <svg class="ecosystem-svg" viewBox="0 0 1000 400" id="ecosystem-svg-connectors">
-        <defs>
-          <!-- Glow filter for orbits and connection lines -->
-          <filter id="orbit-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          
-          <!-- Connection line gradients -->
-          <linearGradient id="line-left-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.1"/>
-            <stop offset="50%" stop-color="#FF6A00" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0.1"/>
-          </linearGradient>
-          <linearGradient id="line-right-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.1"/>
-            <stop offset="50%" stop-color="#FF6A00" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0.1"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Base thin connecting lines -->
-        <path d="M 120 200 H 500" stroke="rgba(255, 90, 31, 0.15)" stroke-width="1.2" fill="none" id="ecosystem-line-left"/>
-        <path d="M 500 200 H 880" stroke="rgba(255, 90, 31, 0.15)" stroke-width="1.2" fill="none" id="ecosystem-line-right"/>
-        
-        <!-- Pulsing overlay energy lines -->
-        <path d="M 120 200 H 500" stroke="url(#line-left-grad)" stroke-width="2" fill="none" class="ecosystem-pulse-line-left"/>
-        <path d="M 500 200 H 880" stroke="url(#line-right-grad)" stroke-width="2" fill="none" class="ecosystem-pulse-line-right"/>
-
-        <!-- Orbit lines -->
-        <path id="orbit-inner-path" d="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" fill="none" class="ecosystem-orbit"/>
-        <path id="orbit-outer-path" d="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" fill="none" class="ecosystem-orbit" stroke-dasharray="4,4"/>
-
-        <!-- Tiny floating energy particles moving slowly around orbits -->
-        <!-- Inner Orbit Particles -->
-        <circle r="2" fill="#FFB84D" filter="url(#orbit-glow)">
-          <animateMotion dur="14s" repeatCount="indefinite" path="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" />
-        </circle>
-        <circle r="1.5" fill="#FFD66B" filter="url(#orbit-glow)">
-          <animateMotion dur="18s" repeatCount="indefinite" path="M 360 200 a 140 60 0 1 0 280 0 a 140 60 0 1 0 -280 0" begin="-7s" />
-        </circle>
-
-        <!-- Outer Orbit Particles -->
-        <circle r="2" fill="#FFB84D" filter="url(#orbit-glow)">
-          <animateMotion dur="22s" repeatCount="indefinite" path="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" />
-        </circle>
-        <circle r="1.5" fill="#FFD66B" filter="url(#orbit-glow)">
-          <animateMotion dur="28s" repeatCount="indefinite" path="M 300 200 a 200 90 0 1 0 400 0 a 200 90 0 1 0 -400 0" begin="-12s" />
-        </circle>
-      </svg>
-
-      <!-- Center node (YAWMATIC) -->
-      <div class="ecosystem-node ecosystem-node--center">
-        <div class="ecosystem-node__pulsar"></div>
-        <span class="ecosystem-node__title"><img src="/logo_dark_theme.png" alt="YAWMATIC" class="logo-wordmark-img" /></span>
-        <span class="ecosystem-node__desc" style="color: var(--mist);">Core Innovation Hub</span>
-      </div>
-
-      <!-- Left node (WEBINVITE.IN) -->
-      <a href="https://webinvitein.vercel.app/" target="_blank" rel="noopener noreferrer" class="ecosystem-node ecosystem-node--left" style="text-decoration: none; color: inherit;">
-        <span class="ecosystem-node__title">WEBINVITE.IN</span>
-        <span class="ecosystem-node__desc">Website Creation Platform</span>
-      </a>
-
-      <!-- Right node (FUTURE PRODUCTS) -->
-      <div class="ecosystem-node ecosystem-node--right">
-        <span class="ecosystem-node__title">FUTURE PRODUCTS</span>
-        <span class="ecosystem-node__desc">Building Digital Solutions</span>
       </div>
     </div>
   </section>
@@ -888,6 +896,7 @@
           <li><a href="/about" class="footer__link magnetic">About</a></li>
           <li><a href="/services" class="footer__link magnetic">Services</a></li>
           <li><a href="/work" class="footer__link magnetic">Work</a></li>
+          <li><a href="/products" class="footer__link magnetic">Products</a></li>
           <li><a href="/process" class="footer__link magnetic">Process</a></li>
           <li><a href="/creators" class="footer__link magnetic">Creators</a></li>
         </ul>

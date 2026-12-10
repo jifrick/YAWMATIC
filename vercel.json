@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "node scripts/render-products.cjs",
   "outputDirectory": ".",
   "rewrites": [
     {
@@ -10,6 +10,10 @@
     {
       "source": "/website-planner",
       "destination": "/website-planner.html"
+    },
+    {
+      "source": "/products",
+      "destination": "/products.html"
     },
     {
       "source": "/about",

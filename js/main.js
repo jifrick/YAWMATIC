@@ -40,6 +40,7 @@ function highlightActiveLink() {
       '/about.html': '/about',
       '/services.html': '/services',
       '/work.html': '/work',
+      '/products.html': '/products',
       '/process.html': '/process',
       '/contact.html': '/contact',
       '/creators.html': '/creators',
@@ -54,7 +55,7 @@ function highlightActiveLink() {
 
     for (const [htmlFile, cleanRoute] of Object.entries(htmlToClean)) {
       if (path === htmlFile || path.endsWith(htmlFile)) {
-        window.history.replaceState(null, '', cleanRoute);
+        window.history.replaceState(null, '', cleanRoute + window.location.search + window.location.hash);
         path = cleanRoute;
         break;
       }
@@ -135,7 +136,7 @@ function pageTransition(url) {
 // Global page transitions setup
 document.addEventListener('click', (e) => {
   const anchor = e.target.closest('a');
-  if (!anchor) return;
+  if (!anchor || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   
   const href = anchor.getAttribute('href');
   if (!href) return;
@@ -156,6 +157,7 @@ document.addEventListener('click', (e) => {
       '/about': '/about.html',
       '/services': '/services.html',
       '/work': '/work.html',
+      '/products': '/products.html',
       '/process': '/process.html',
       '/contact': '/contact.html',
       '/creators': '/creators.html',
@@ -2578,8 +2580,9 @@ function injectMobileNav() {
           <li><a href="/about" class="mobile-menu__link"><span class="mobile-menu__num">02</span><span class="mobile-menu__text">About</span></a></li>
           <li><a href="/services" class="mobile-menu__link"><span class="mobile-menu__num">03</span><span class="mobile-menu__text">Services</span></a></li>
           <li><a href="/work" class="mobile-menu__link"><span class="mobile-menu__num">04</span><span class="mobile-menu__text">Work</span></a></li>
-          <li><a href="/process" class="mobile-menu__link"><span class="mobile-menu__num">05</span><span class="mobile-menu__text">Process</span></a></li>
-          <li><a href="/creators" class="mobile-menu__link"><span class="mobile-menu__num">06</span><span class="mobile-menu__text">Creators</span></a></li>
+          <li><a href="/products" class="mobile-menu__link"><span class="mobile-menu__num">05</span><span class="mobile-menu__text">Products</span></a></li>
+          <li><a href="/process" class="mobile-menu__link"><span class="mobile-menu__num">06</span><span class="mobile-menu__text">Process</span></a></li>
+          <li><a href="/creators" class="mobile-menu__link"><span class="mobile-menu__num">07</span><span class="mobile-menu__text">Creators</span></a></li>
         </ul>
         
         <div class="mobile-menu__cta-wrap">
