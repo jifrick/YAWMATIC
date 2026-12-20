@@ -584,12 +584,9 @@ function triggerSiteTransition() {
       ease: 'power3.inOut'
     }, 0);
 
-    // Smoothly scale down during flight and expand back to final size upon placing
+    // Scale directly to the navbar size during flight.
     transitionTl.to(loaderLogo, {
-      keyframes: [
-        { scale: scale * 0.5, duration: 0.4, ease: 'power2.inOut' },
-        { scale: scale, duration: 0.45, ease: 'back.out(1.5)' }
-      ]
+      scale: scale, duration: 0.85, ease: 'power3.inOut'
     }, 0);
   }
 
