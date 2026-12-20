@@ -579,6 +579,19 @@ function triggerSiteTransition() {
     
     const deltaX = navCenterX - loaderCenterX - scale * ((visualLeft + visualRight) / 2 - loaderCenterX);
     const deltaY = navCenterY - loaderCenterY;
+     const navIconRect = navLogo.querySelector('.logo-orbit-svg')?.getBoundingClientRect();
+     const orbit = document.getElementById('loader-orbit-path');
+     const monogram = document.getElementById('loader-y-monogram');
+     const dot = document.getElementById('loader-orbit-dot');
+     if (navIconRect && orbitRect && monogram && scale) {
+        const unit = loaderLogo.getScreenCTM()?.a || 1;
+        const iconScale = navIconRect.width * 0.75 / (orbitRect.width * scale);
+        const iconX = (navIconRect.left + navIconRect.width / 2 - (loaderCenterX + deltaX + scale * ((orbitRect.left + orbitRect.right) / 2 - loaderCenterX))) / (unit * scale);
+        const iconY = (navIconRect.top + navIconRect.height / 2 - (loaderCenterY + deltaY + scale * ((orbitRect.top + orbitRect.bottom) / 2 - loaderCenterY))) / (unit * scale);
+        transitionTl.to([orbit, monogram], { svgOrigin: '100 100', scale: iconScale, x: iconX, y: iconY, duration: 0.85, ease: 'power3.inOut' }, 0);
+        transitionTl.to(orbit, { opacity: 0.15, duration: 0.85 }, 0);
+        if (dot) transitionTl.to(dot, { opacity: 0, duration: 0.3 }, 0);
+     }
 
     // Move logo to its navbar position
     transitionTl.to(loaderLogo, {
