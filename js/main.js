@@ -567,13 +567,17 @@ function triggerSiteTransition() {
     const loaderRect = loaderLogo.getBoundingClientRect();
     const navRect = navLogo.getBoundingClientRect();
     
-    const scale = navRect.height / loaderRect.height;
+    const orbitRect = document.getElementById('loader-orbit-path')?.getBoundingClientRect();
+     const wordmarkRect = document.getElementById('loader-wordmark')?.getBoundingClientRect();
+     const visualLeft = orbitRect && wordmarkRect ? Math.min(orbitRect.left, wordmarkRect.left) : loaderRect.left;
+     const visualRight = orbitRect && wordmarkRect ? Math.max(orbitRect.right, wordmarkRect.right) : loaderRect.right;
+     const scale = navRect.width / (visualRight - visualLeft || loaderRect.width);
     const loaderCenterX = loaderRect.left + loaderRect.width / 2;
     const loaderCenterY = loaderRect.top + loaderRect.height / 2;
     const navCenterX = navRect.left + navRect.width / 2;
     const navCenterY = navRect.top + navRect.height / 2;
     
-    const deltaX = navCenterX - loaderCenterX;
+    const deltaX = navCenterX - loaderCenterX - scale * ((visualLeft + visualRight) / 2 - loaderCenterX);
     const deltaY = navCenterY - loaderCenterY;
 
     // Move logo to its navbar position
