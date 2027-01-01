@@ -1,17 +1,79 @@
 package online.yawmatic.soundbox
+
+import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.app.Notification
-import java.security.MessageDigest
-class PaymentListener:NotificationListenerService(){
- private lateinit var store:Store;private lateinit var voice:Voice
- override fun onCreate(){super.onCreate();store=Store(this);voice=Voice(this)}
- override fun onNotificationPosted(sbn:StatusBarNotification){
- if(sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0)return
- val e=sbn.notification.extras;val title=e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty();val body=(e.getCharSequence(Notification.EXTRA_BIG_TEXT)?:e.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
- val p=Parser.parse(sbn.packageName,title,body)?:return
- val fingerprint=MessageDigest.getInstance("SHA-256").digest("${sbn.key}|${p.paise}|$title|$body".toByteArray()).joinToString(""){"%02x".format(it)}
- if(store.record(p,sbn.postTime,fingerprint)&&getSharedPreferences("settings",0).getBoolean("enabled",true))voice.speak(p.paise)
- }
- override fun onDestroy(){voice.close();store.close();super.onDestroy()}
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.Executors
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+
+object ServiceState {
+    val connected = mutableStateOf(false)
+    val change = mutableIntStateOf(0)
+    val warning = mutableStateOf("")
+}
+
+class PaymentListener : NotificationListenerService() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private val ui = Handler(Looper.getMainLooper())
+    private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+    private val store by lazy { Store(applicationContext) }
+    private var voice: Voice? = null
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        ServiceState.connected.value = true
+        ServiceState.warning.value = ""
+    }
+
+    override fun onListenerDisconnected() {
+        ServiceState.connected.value = false
+        voice?.close()
+        voice = null
+        super.onListenerDisconnected()
+        runCatching { requestRebind(android.content.ComponentName(this, PaymentListener::class.java)) }
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName
+        if (!Parser.supports(pkg) || !ServiceState.connected.value) return
+        val n = sbn.notification
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
+        val stamp = sbn.postTime
+        if (System.currentTimeMillis() - stamp !in -5000L..120000L) return
+        val e = n.extras ?: return
+        val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val body = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
+            ?.toString() ?: e.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        val key = sbn.key
+        val sound = prefs.getBoolean("enabled", true)
+        worker.execute {
+            try {
+                val p = Parser.parse(pkg, title, body) ?: return@execute
+                val event = Signal(p.paise, stamp, p.source, digest(key), p.reference?.let(::digest),
+                    digest("$title|$body"))
+                if (store.record(event)) ui.post {
+                    ServiceState.change.intValue++
+                    if (sound && ServiceState.connected.value && prefs.getBoolean("enabled", true)) {
+                        val engine = voice ?: Voice(applicationContext) {
+                            ServiceState.warning.value = it
+                        }.also { voice = it }
+                        engine.speak(p.paise)
+                    }
+                }
+            } catch (_: Exception) {
+                ui.post { ServiceState.warning.value = "Could not save an alert. Check free space." }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        ServiceState.connected.value = false
+        voice?.close()
+        worker.execute { store.close() }
+        worker.shutdown()
+        super.onDestroy()
+    }
 }

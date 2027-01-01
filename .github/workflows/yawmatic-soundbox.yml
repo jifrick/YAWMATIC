@@ -24,14 +24,28 @@ jobs:
           gradle-version: '8.9'
       - name: Check SDK and build
         run: |
-          gradle --no-daemon --console plain wrapper assembleDebug testDebugUnitTest
+          gradle --no-daemon --console plain wrapper assemblePilot testPilotUnitTest assemblePilotAndroidTest
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/Yawmatic-Soundbox.apk
+          cp app/build/test-results/testPilotUnitTest/*.xml out/
+          zip -r out/wrapper.zip gradle gradlew gradlew.bat
+          cp app/build/outputs/apk/pilot/app-pilot.apk out/Yawmatic-Soundbox.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose out/Yawmatic-Soundbox.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions out/Yawmatic-Soundbox.apk | tee out/permissions.txt
-          ! grep -E 'android.permission.(INTERNET|READ_SMS|RECEIVE_SMS)' out/permissions.txt
+          if grep -E 'android.permission.(INTERNET|READ_SMS|RECEIVE_SMS)' out/permissions.txt; then exit 1; fi
           sha256sum out/*.apk | tee out/sha256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Yawmatic-Soundbox
           path: android/Soundbox/out/
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: cd android/Soundbox && bash emulator.sh

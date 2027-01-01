@@ -1,35 +1,246 @@
 package online.yawmatic.soundbox
-import android.os.Bundle
-import android.content.Intent
-import android.provider.Settings
+
 import android.app.NotificationManager
-import android.content.Context
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.widget.Toast
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-class MainActivity:ComponentActivity(){
- private lateinit var voice:Voice;private lateinit var store:Store
- private var refresh by mutableIntStateOf(0)
- override fun onResume(){super.onResume();refresh++}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);voice=Voice(this);store=Store(this);val prefs=getSharedPreferences("settings",0)
- setContent{MaterialTheme{var enabled by remember{mutableStateOf(prefs.getBoolean("enabled",true))};var lang by remember{mutableStateOf(prefs.getString("language","en")?:"en")};var volume by remember{mutableFloatStateOf(prefs.getFloat("volume",1f))};var selected by remember{mutableStateOf(prefs.getString("voice","")?:"")};var voices by remember{mutableStateOf(emptyList<String>())};var history by remember{mutableStateOf(emptyList<String>())};var confirm by remember{mutableStateOf(false)}
- LaunchedEffect(refresh){history=store.history()};val access=remember(refresh){Settings.Secure.getString(contentResolver,"enabled_notification_listeners")?.split(":")?.any{it.substringBefore('/')==packageName}==true}
- Surface(Modifier.fillMaxSize()){Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
- Text("YAWMATIC",style=MaterialTheme.typography.labelLarge);Text("Soundbox",style=MaterialTheme.typography.headlineLarge);Text("Private, on-device payment alerts")
- Card{Column(Modifier.padding(16.dp)){Text(if(access)"Notification access enabled" else "Notification access required");Text("Android grants access to notifications. Only supported payment messages are processed. Alerts are not proof of payment.");Button(onClick={startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))}){Text("Notification settings")}}}
- Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Announcements");Switch(checked=enabled,onCheckedChange={enabled=it;prefs.edit().putBoolean("enabled",it).apply()})}
- Text("Language");Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("en" to "English","ml" to "Malayalam","hi" to "Hindi").forEach{(code,label)->FilterChip(selected=lang==code,onClick={lang=code;selected="";voices=emptyList();prefs.edit().putString("language",code).remove("voice").apply()},label={Text(label)})}}
- Text("Voice (offline only)");OutlinedButton(onClick={voices=voice.names(lang)}){Text("Find installed voices")};if(voices.isEmpty())Text("Install offline voice data in Android text-to-speech settings if unavailable.");voices.forEach{n->FilterChip(selected=selected==n,onClick={selected=n;prefs.edit().putString("voice",n).apply()},label={Text(n)})}
- Text("Announcement volume: ${(volume*100).toInt()}%");Slider(value=volume,onValueChange={volume=it;prefs.edit().putFloat("volume",it).apply()});Button(onClick={voice.speak(50000)}){Text("Test ₹500 announcement")}
- HorizontalDivider();Text("Detected payment history",style=MaterialTheme.typography.titleLarge);Row{TextButton(onClick={history=store.history()}){Text("Refresh")};TextButton(onClick={confirm=true}){Text("Clear history")}};if(history.isEmpty())Text("No detected payments yet.");history.forEach{Text(it);HorizontalDivider()}
- } };if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text("Clear local history?")},text={Text("This also clears duplicate detection records.")},confirmButton={TextButton(onClick={store.clear();history=emptyList();confirm=false}){Text("Clear")}},dismissButton={TextButton(onClick={confirm=false}){Text("Cancel")}})
- }}}
- override fun onDestroy(){voice.close();store.close();super.onDestroy()}
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val Fire = Color(0xFFFF5A1F)
+private val Ink = Color(0xFF0F0F10)
+private val Mist = Color(0xFFBFC2C7)
+private val White = Color(0xFFF2F2F2)
+private val Panel = Color(0xFF1D1D20)
+private val palette = darkColorScheme(primary = Fire, onPrimary = Ink, background = Ink,
+    surface = Ink, onSurface = White, onBackground = White, onSurfaceVariant = Mist,
+    primaryContainer = Color(0xFF542816), secondaryContainer = Fire, onSecondaryContainer = Ink,
+    outline = Color(0xFF626267), outlineVariant = Color(0xFF353539))
+
+class MainActivity : ComponentActivity() {
+    private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+    private var refresh by mutableIntStateOf(0)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.BLACK))
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        setContent { MaterialTheme(colorScheme = palette) { Soundbox() } }
+    }
+
+    override fun onResume() { super.onResume(); refresh++ }
+
+    private fun granted(): Boolean {
+        val component = ComponentName(this, PaymentListener::class.java)
+        return if (Build.VERSION.SDK_INT >= 27)
+            getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(component)
+        else Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.split(':')?.any { ComponentName.unflattenFromString(it) == component } == true
+    }
+
+    private fun open(action: String) {
+        runCatching { startActivity(Intent(action)) }.onFailure {
+            Toast.makeText(this, "Find notification access or text-to-speech in Android Settings.", Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }
+    }
+
+    @Composable
+    private fun Soundbox() {
+        val scope = rememberCoroutineScope()
+        var feedback by remember(refresh) { mutableStateOf("") }
+        val voice = remember(refresh) { Voice(applicationContext) { feedback = it } }
+        DisposableEffect(voice) { onDispose { voice.close() } }
+        val access = remember(refresh) { granted() }
+        val connected by ServiceState.connected
+        var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
+        var lang by remember { mutableStateOf(prefs.getString("language","en") ?: "en") }
+        var volume by remember { mutableFloatStateOf(prefs.getFloat("volume",1f)) }
+        var chosen by remember { mutableStateOf(prefs.getString("voice","") ?: "") }
+        var history by remember { mutableStateOf(emptyList<Store.Row>()) }
+        var confirm by remember { mutableStateOf(false) }
+        var showHistory by remember { mutableStateOf(false) }
+        var choose by remember { mutableStateOf(false) }
+        val voices = remember(voice, voice.ready, lang) { voice.names(lang) }
+        val available = voices.isNotEmpty()
+        LaunchedEffect(refresh, ServiceState.change.intValue) {
+            history = withContext(Dispatchers.IO) {
+                runCatching { Store(applicationContext).use { it.history() } }.getOrDefault(emptyList())
+            }
+        }
+        val status = when {
+            !access -> "Set up your soundbox"
+            !connected -> "Waiting for Android"
+            !enabled || volume == 0f -> "Announcements off"
+            !voice.ready -> "Checking voice…"
+            !available -> "Offline voice needed"
+            else -> "Listening for payments"
+        }
+        Surface(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize().systemBarsPadding(),
+                contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.logo_y_only),null,Modifier.size(23.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Image(painterResource(R.drawable.logo_dark_theme),"Yawmatic",Modifier.width(125.dp).height(19.dp))
+                        Spacer(Modifier.weight(1f))
+                        Text("SOUNDBOX",color = Mist,fontWeight = FontWeight.Bold,letterSpacing = 1.5.sp,fontSize = 11.sp)
+                    }
+                }
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(false to "Soundbox",true to "History").forEach { (active,label) ->
+                            FilterChip(selected = showHistory == active,onClick = { showHistory = active },
+                                label = { Text(label, fontWeight = FontWeight.SemiBold) })
+                        }
+                    }
+                }
+                if (showHistory) {
+                    item {
+                        Heading("Payment history")
+                        Note("Up to 500 alerts on this phone. Check your bank for actual credits.")
+                        if (history.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text("Clear history") }
+                        else Note("No payment alerts yet.")
+                    }
+                    items(history) { entry -> Entry(entry) }
+                } else {
+                    item {
+                        Box(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(24.dp)).padding(20.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("●   " + status, color = Fire, fontWeight = FontWeight.Bold)
+                                if (!access) {
+                                    Heading("Hear each payment")
+                                    Note("Android grants access to all notifications, including private messages. Soundbox checks supported payment apps and UCO Bank SMS alerts. It saves only amounts, source, time and duplicate checks on this phone.")
+                                    Button(onClick = { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) },
+                                        modifier = Modifier.fillMaxWidth()) { Text("Allow notification access") }
+                                } else {
+                                    if (history.isEmpty()) Heading("No alerts yet") else {
+                                        Text("Latest alert",color = Mist)
+                                        Entry(history.first())
+                                    }
+                                    TextButton(onClick = { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }) {
+                                        Text("Manage access")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    item { Note("An alert is not proof of payment. Confirm the credit in your bank account.") }
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Heading("Announcements")
+                                Note("History stays on when muted.")
+                            }
+                            Switch(checked = enabled, onCheckedChange = {
+                                enabled = it
+                                prefs.edit().putBoolean("enabled",it).apply()
+                            })
+                        }
+                    }
+                    item {
+                        HorizontalDivider()
+                        Spacer(Modifier.height(16.dp))
+                        Heading("Voice")
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("en" to "English", "ml" to "മലയാളം", "hi" to "हिन्दी").forEach { (code,label) ->
+                                FilterChip(selected = code == lang, onClick = {
+                                    lang = code
+                                    chosen = ""
+                                    feedback = ""
+                                    ServiceState.warning.value = ""
+                                    prefs.edit().putString("language",code).remove("voice").apply()
+                                },label = { Text(label) })
+                            }
+                        }
+                        if (available) {
+                            OutlinedButton(onClick = { choose = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (chosen in voices) chosen else "Automatic · " + voices.first())
+                            }
+                        } else {
+                            Note(if (voice.ready) "No installed offline voice for this language." else "Looking for offline voices…")
+                        }
+                        TextButton(onClick = { open(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA) }) {
+                            Text("Install voice data")
+                        }
+                        Text("Volume  " + (volume * 100).toInt() + "%")
+                        Slider(value = volume,onValueChange = {
+                            volume = it
+                            prefs.edit().putFloat("volume",it).apply()
+                        })
+                        Button(onClick = {
+                            ServiceState.warning.value = ""
+                            voice.speak(50000L,true)
+                        },modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),enabled = available) {
+                            Text("Test voice · ₹500",fontWeight = FontWeight.Bold)
+                        }
+                        if (feedback.isNotBlank()) Text(feedback,color = Fire)
+                        if (ServiceState.warning.value.isNotBlank()) Text(ServiceState.warning.value,color = Fire)
+                        Spacer(Modifier.height(10.dp))
+                        Note("Uses media volume and the current audio output. Disconnect headphones or Bluetooth to hear the phone speaker.")
+                    }
+                    item { Note("Google Pay  ·  PhonePe  ·  Paytm  ·  UCO Bank SMS") }
+                }
+            }
+        }
+        if (choose) AlertDialog(onDismissRequest = { choose = false },title = { Text("Offline voice") },
+            text = { LazyColumn { items(listOf("") + voices) { name ->
+                TextButton(onClick = {
+                    chosen = name
+                    prefs.edit().putString("voice",name).apply()
+                    choose = false
+                }) { Text(name.ifEmpty { "Automatic" }) }
+            } } },confirmButton = { TextButton(onClick = { choose = false }) { Text("Close") } })
+        if (confirm) AlertDialog(onDismissRequest = { confirm = false },title = { Text("Clear history?") },
+            text = { Text("This removes alerts and duplicate checks on this phone.") },
+            confirmButton = { TextButton(onClick = {
+                confirm = false
+                scope.launch {
+                    runCatching { withContext(Dispatchers.IO) { Store(applicationContext).use { it.clear() } } }
+                        .onSuccess { ServiceState.change.intValue++ }
+                        .onFailure { Toast.makeText(applicationContext,"Could not clear history",Toast.LENGTH_SHORT).show() }
+                }
+            }) { Text("Clear") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
+    }
+}
+
+@Composable private fun Note(message: String) {
+    Text(message,color = Mist,fontSize = 14.sp,lineHeight = 21.sp)
+}
+@Composable private fun Heading(title: String) {
+    Text(title,fontSize = 22.sp,fontWeight = FontWeight.Bold,letterSpacing = (-0.5).sp)
+}
+@Composable private fun Entry(entry: Store.Row) {
+    Column(Modifier.fillMaxWidth(),verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Heading(entry.amount)
+        Note(entry.source + "  ·  " + entry.whenText)
+        HorizontalDivider()
+    }
 }
