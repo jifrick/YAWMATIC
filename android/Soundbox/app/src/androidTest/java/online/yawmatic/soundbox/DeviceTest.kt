@@ -51,8 +51,8 @@ class DeviceTest {
         Store(ctx).use {
             it.clear()
             assertTrue(it.record(s))
-            assertFalse(it.record(s.copy(source="PhonePe",reference=digest("123456789012"))))
-            assertFalse(it.record(s.copy(time=300000,reference=digest("123456789012"))))
+            assertEquals(Store.Outcome.UNCERTAIN,it.recordAlert(s.copy(source="PhonePe",reference=digest("123456789012"))))
+            assertEquals(Store.Outcome.REPEATED,it.recordAlert(s.copy(time=300000,reference=digest("123456789012"))))
             assertTrue(it.record(s.copy(time=301000,reference=digest("123456789013"))))
         }
         Store(ctx).use {

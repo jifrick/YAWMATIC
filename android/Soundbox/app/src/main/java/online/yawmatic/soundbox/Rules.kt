@@ -12,7 +12,7 @@ data class Signal(val amount: Long, val time: Long, val source: String,
         if (reference != null && previous.reference != null) return reference == previous.reference
         val elapsed = kotlin.math.abs(time - previous.time)
         // Reposted notifications may update the balance or description.
-        return (key == previous.key && (elapsed <= 2500 || content == previous.content && elapsed <= 15000)) ||
+        return (source == previous.source && key == previous.key && (elapsed <= 2500 || content == previous.content && elapsed <= 15000)) ||
             (source == previous.source && content == previous.content && elapsed <= 1500) ||
             (source != previous.source && elapsed <= 8000 &&
                 (source.endsWith(" SMS") != previous.source.endsWith(" SMS")))

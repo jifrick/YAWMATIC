@@ -46,7 +46,7 @@ class Store(context: Context) : SQLiteOpenHelper(context, "payments.db", null, 3
                     val prior = read(c)
                     if (event.repeats(prior)) {
                         val sameId = event.reference != null && event.reference == prior.reference
-                        val repost = event.key == prior.key && event.content == prior.content
+                        val repost = event.source == prior.source && event.key == prior.key && event.content == prior.content
                         if (sameId || repost) {
                             db.setTransactionSuccessful()
                             return Outcome.REPEATED

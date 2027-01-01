@@ -39,6 +39,7 @@ class RulesTest {
     @Test fun deduplication() {
         val a = Signal(50000,10000,"PhonePe","key",null,"a")
         assertTrue(a.repeats(a))
+        assertFalse(a.copy(source="Google Pay").repeats(a))
         assertTrue(a.copy(time=10200,content="b").repeats(a))
         assertFalse(a.copy(time=11000,key="new",content="different").repeats(a))
         assertTrue(a.copy(time=17300,source="UCO Bank SMS",key="sms",content="sms").repeats(a))

@@ -1,4 +1,4 @@
-# Yawmatic Soundbox 1.1.0
+# Yawmatic Soundbox 1.1.1
 
 Native Android 8+ payment alert app, package online.yawmatic.soundbox. This is a sideload build for device testing. It needs no paid account, new QR, credentials or backend. It does not verify settlement or replace bank records.
 
