@@ -15,7 +15,7 @@ object ServiceState {
     val warning = mutableStateOf("")
 }
 
-class PaymentListener : NotificationListenerService() {
+open class PaymentListener : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
@@ -57,16 +57,20 @@ class PaymentListener : NotificationListenerService() {
                 if (store.record(event)) ui.post {
                     ServiceState.change.intValue++
                     if (sound && ServiceState.connected.value && prefs.getBoolean("enabled", true)) {
-                        val engine = voice ?: Voice(applicationContext) {
-                            ServiceState.warning.value = it
-                        }.also { voice = it }
-                        engine.speak(p.paise)
+                        announce(p.paise)
                     }
                 }
             } catch (_: Exception) {
                 ui.post { ServiceState.warning.value = "Could not save an alert. Check free space." }
             }
         }
+    }
+
+    protected open fun announce(paise: Long) {
+        val engine = voice ?: Voice(applicationContext) {
+            ServiceState.warning.value = it
+        }.also { voice = it }
+        engine.speak(paise)
     }
 
     override fun onDestroy() {

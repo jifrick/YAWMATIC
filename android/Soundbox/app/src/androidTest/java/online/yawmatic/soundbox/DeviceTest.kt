@@ -46,3 +46,63 @@ class DeviceTest {
         }
     }
 }
+
+// A synthetic callback exercises the Android extraction path, without posting
+// a fake payment to the user's phone or requiring any financial application.
+class CallbackTest {
+    private class Probe(ctx: android.content.Context) : PaymentListener() {
+        init { attachBaseContext(ctx) }
+        val calls = java.util.concurrent.LinkedBlockingQueue<Long>()
+        override fun announce(paise: Long) { calls.add(paise) }
+    }
+
+    @Suppress("DEPRECATION")
+    @Test fun notificationPipeline() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val ctx = instrumentation.targetContext
+        val prefs = ctx.getSharedPreferences("settings",0)
+        val original = prefs.getBoolean("enabled",true)
+        val probe = Probe(ctx)
+        fun dispatch(pkg: String, title: String, body: String, id: Int, summary: Boolean = false) {
+            val notification = android.app.Notification.Builder(ctx, "test")
+                .setContentTitle(title).setContentText(body).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+            if (summary) notification.flags = notification.flags or android.app.Notification.FLAG_GROUP_SUMMARY
+            val posted = android.service.notification.StatusBarNotification(pkg, pkg, id, null,
+                android.os.Process.myUid(), android.os.Process.myPid(), 0, notification,
+                android.os.Process.myUserHandle(), System.currentTimeMillis())
+            instrumentation.runOnMainSync { probe.onNotificationPosted(posted) }
+        }
+        Store(ctx).use { db ->
+            db.clear()
+            val previous = ServiceState.connected.value
+            try {
+                prefs.edit().putBoolean("enabled",true).commit()
+                instrumentation.runOnMainSync { ServiceState.connected.value = true }
+                dispatch("com.phonepe.app","Received ₹50","OTP 000000",1)
+                dispatch("com.phonepe.app","Received ₹90","",2,true)
+                dispatch("com.phonepe.app","Received ₹50","Payment failed",3)
+                dispatch("com.phonepe.app","Received ₹50","UTR 123456789012",4)
+                dispatch("com.google.android.apps.messaging","VM-UCOBNK","INR 50 credited. Ref: 123456789012",5)
+                dispatch("net.one97.paytm","Received ₹42.50","from Maya",6)
+                assertEquals(5000L,probe.calls.poll(6,java.util.concurrent.TimeUnit.SECONDS) ?: -1L)
+                assertEquals(4250L,probe.calls.poll(6,java.util.concurrent.TimeUnit.SECONDS) ?: -1L)
+                prefs.edit().putBoolean("enabled",false).commit()
+                dispatch("com.phonepe.app","Received ₹90","",7)
+                for (i in 1..50) {
+                    if (db.history().size >= 3) break
+                    SystemClock.sleep(100)
+                }
+                instrumentation.waitForIdleSync()
+                assertEquals(3,db.history().size)
+                assertTrue(probe.calls.isEmpty())
+            } finally {
+                instrumentation.runOnMainSync {
+                    probe.onDestroy()
+                    ServiceState.connected.value = previous
+                }
+                prefs.edit().putBoolean("enabled",original).commit()
+                db.clear()
+            }
+        }
+    }
+}

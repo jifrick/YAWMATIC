@@ -11,6 +11,7 @@ class RulesTest {
         val value = Parser.parse(sms, "VM-UCOBNK-S", msg)!!
         assertEquals(12345607L, value.paise)
         assertEquals("123456789012", value.reference)
+        assertEquals(5000L, Parser.parse(sms,"VM-UCOBNK","Rs 50 credited via UPI/CR/123456789012. If not you call bank.")!!.paise)
         assertNull(Parser.parse(sms,"Friend VM-UCOBNK",msg))
         assertNull(Parser.parse(sms,"VM-UCOBNK-P",msg))
         assertEquals(125L,Parser.parse(sms,"UCOBANK","INR 1.25 credited to account. Bal INR 1000")!!.paise)
