@@ -1,4 +1,4 @@
-# Yawmatic Soundbox 1.0.0
+# Yawmatic Soundbox 1.1.0
 
 Native Android 8+ payment alert app, package online.yawmatic.soundbox. This is a sideload build for device testing. It needs no paid account, new QR, credentials or backend. It does not verify settlement or replace bank records.
 
@@ -14,9 +14,9 @@ Native Android 8+ payment alert app, package online.yawmatic.soundbox. This is a
 ## Privacy and scope
 
 - No Internet, contacts, microphone, direct SMS or bank API permission. The notification listener selects known packages before extracting text. The Android speech engine receives a short amount phrase and must advertise an installed offline voice. Use a trusted engine.
-- Only amount in paise, time, provider and digests of notification identity, body and reference are retained in private SQLite storage. Android backup is disabled. The database is capped at 500 rows. Neither raw notification text nor sender names are saved.
-- English-language message patterns for Google Pay, PhonePe, Paytm and UCO Bank on selected SMS apps. SMS labels UCOBNK and UCOBANK may include carrier and category suffixes. No general support for every bank, messaging client or language of incoming text. The selected voice language is independent of the notification text.
-- A notification can be spoofed. Group summaries, uncertain amounts and common debit, promotion, OTP and failure text are skipped. If the same payment repeats, a matching 12-digit reference and amount are used when available. Without a shared reference, two same-value alerts from bank and app within 8 seconds can be merged. Very close identical alerts can also merge. Delayed duplicates may still repeat.
+- Only amount in paise, time, provider and digests of notification identity, body and reference are retained in private SQLite storage. Android backup is disabled. History is paginated in groups of 100 with no fixed cap. Clear it from the History tab. Neither raw notification text nor sender names are saved.
+- English-language message patterns for Google Pay, PhonePe, Paytm and bank credit messages on selected SMS apps. SMS labels UCOBNK and UCOBANK may include carrier and category suffixes. No general support for every bank, messaging client or language of incoming text. The selected voice language is independent of the notification text.
+- A notification can be spoofed. Group summaries, uncertain amounts and common debit, promotion, OTP and failure text are skipped. If the same payment repeats, a matching 12-digit reference and amount are used when available. Without a shared reference, two same-value alerts from bank and app within 8 seconds can be flagged as possible repeats and the second voice alert muted. Possible repeats remain visible. Identical reposts and same-reference duplicates merge. Delayed duplicates may still repeat.
 - Merchant data never enters the build. All tests use synthetic fixtures. Real bank templates and audible speech still need validation on the intended phone.
 
 ## Build from the extracted source

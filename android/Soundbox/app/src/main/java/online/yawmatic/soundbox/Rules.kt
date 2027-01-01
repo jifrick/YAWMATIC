@@ -15,7 +15,7 @@ data class Signal(val amount: Long, val time: Long, val source: String,
         return (key == previous.key && (elapsed <= 2500 || content == previous.content && elapsed <= 15000)) ||
             (source == previous.source && content == previous.content && elapsed <= 1500) ||
             (source != previous.source && elapsed <= 8000 &&
-                (source == "UCO Bank SMS" || previous.source == "UCO Bank SMS"))
+                (source.endsWith(" SMS") != previous.source.endsWith(" SMS")))
     }
 }
 

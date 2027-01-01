@@ -54,9 +54,10 @@ open class PaymentListener : NotificationListenerService() {
                 val p = Parser.parse(pkg, title, body) ?: return@execute
                 val event = Signal(p.paise, stamp, p.source, digest(key), p.reference?.let(::digest),
                     digest("$title|$body"))
-                if (store.record(event)) ui.post {
+                val result = store.recordAlert(event)
+                if (result != Store.Outcome.REPEATED) ui.post {
                     ServiceState.change.intValue++
-                    if (sound && ServiceState.connected.value && prefs.getBoolean("enabled", true)) {
+                    if (result == Store.Outcome.NEW && sound && ServiceState.connected.value && prefs.getBoolean("enabled", true)) {
                         announce(p.paise)
                     }
                 }

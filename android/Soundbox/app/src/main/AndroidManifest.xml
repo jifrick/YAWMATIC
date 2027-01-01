@@ -8,6 +8,8 @@
         android:icon="@drawable/logo_y_only"
         android:label="Yawmatic Soundbox"
         android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/no_backup"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">

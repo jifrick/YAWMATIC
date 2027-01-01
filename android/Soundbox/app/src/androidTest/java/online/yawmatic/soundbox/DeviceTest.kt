@@ -26,6 +26,23 @@ class DeviceTest {
         }
     }
 
+    @Test fun privacyAndHistory() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+        assertFalse(info.requestedPermissions.orEmpty().any { it.startsWith("android.permission.") })
+        assertEquals(0, ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP)
+        Store(ctx).use { db ->
+            db.clear()
+            for (n in 1..505) {
+                assertTrue(db.record(Signal(n.toLong(),n.toLong(),"UCO Bank SMS","local",null,"hash")))
+            }
+            assertEquals(100,db.history().size)
+            assertEquals(505,db.history(600).size)
+            db.clear()
+            assertTrue(db.history().isEmpty())
+        }
+    }
+
     @Test fun database() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val p = Parser.parse("com.google.android.apps.messaging","VM-UCOBNK",
@@ -36,10 +53,11 @@ class DeviceTest {
             assertTrue(it.record(s))
             assertFalse(it.record(s.copy(source="PhonePe",reference=digest("123456789012"))))
             assertFalse(it.record(s.copy(time=300000,reference=digest("123456789012"))))
-            assertTrue(it.record(s.copy(time=101000,reference=digest("123456789013"))))
+            assertTrue(it.record(s.copy(time=301000,reference=digest("123456789013"))))
         }
         Store(ctx).use {
-            assertEquals(2,it.history().size)
+            assertEquals(3,it.history().size)
+            assertTrue(it.history().any { r -> r.uncertain })
             assertEquals("₹500",it.history().first().amount)
             it.clear()
             assertTrue(it.history().isEmpty())

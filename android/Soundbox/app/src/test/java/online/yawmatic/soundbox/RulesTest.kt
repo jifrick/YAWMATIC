@@ -47,6 +47,16 @@ class RulesTest {
         assertTrue(a.copy(reference="abc").repeats(a.copy(reference="abc", time=500000)))
         assertFalse(a.copy(amount=40000).repeats(a))
     }
+    @Test fun multipleBanks() {
+        for (id in listOf("VM-UCOBNK","AX-SBIUPI-T","JD-AXISBK","AX-HDFCBK-S","JD-FEDBNK","AD-ICICIB","VK-CANBNK","VK-NEWBNK-T")) {
+            assertEquals(50100L,Parser.parse(sms,id,"A/c XX00 credited with INR 501 via UPI. Bal INR 6000")!!.paise)
+            assertNull(Parser.parse(sms,id,"A/c credited with INR 501 via UPI. If not you OTP 000000"))
+            assertNull(Parser.parse(sms,id,"A/c debited INR 500 via UPI"))
+        }
+        assertNull(Parser.parse(sms,"VM-NEWBNK-T","INR 50 credited"))
+        assertFalse(Signal(10,1,"SBI SMS","a",null,"a").repeats(Signal(10,2,"UCO Bank SMS","b",null,"b")))
+    }
+
     @Test fun languages() {
         assertEquals("Payment received. 500 rupees.",announceText(50000,"en"))
         assertEquals("1 രൂപ 25 പൈസ ലഭിച്ചു.",announceText(125,"ml"))

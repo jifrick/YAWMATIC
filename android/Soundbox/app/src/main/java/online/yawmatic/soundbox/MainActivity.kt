@@ -82,15 +82,16 @@ class MainActivity : ComponentActivity() {
         var lang by remember { mutableStateOf(prefs.getString("language","en") ?: "en") }
         var volume by remember { mutableFloatStateOf(prefs.getFloat("volume",1f)) }
         var chosen by remember { mutableStateOf(prefs.getString("voice","") ?: "") }
+        var limit by remember { mutableIntStateOf(100) }
         var history by remember { mutableStateOf(emptyList<Store.Row>()) }
         var confirm by remember { mutableStateOf(false) }
         var showHistory by remember { mutableStateOf(false) }
         var choose by remember { mutableStateOf(false) }
         val voices = remember(voice, voice.ready, lang) { voice.names(lang) }
         val available = voices.isNotEmpty()
-        LaunchedEffect(refresh, ServiceState.change.intValue) {
+        LaunchedEffect(refresh, limit, ServiceState.change.intValue) {
             history = withContext(Dispatchers.IO) {
-                runCatching { Store(applicationContext).use { it.history() } }.getOrDefault(emptyList())
+                runCatching { Store(applicationContext).use { it.history(limit + 1) } }.getOrDefault(emptyList())
             }
         }
         val status = when {
@@ -124,11 +125,14 @@ class MainActivity : ComponentActivity() {
                 if (showHistory) {
                     item {
                         Heading("Payment history")
-                        Note("Up to 500 alerts on this phone. Check your bank for actual credits.")
+                        Note("Incoming alerts from all supported accounts on this phone. Check your bank for actual credits.")
                         if (history.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text("Clear history") }
                         else Note("No payment alerts yet.")
                     }
-                    items(history) { entry -> Entry(entry) }
+                    items(history.take(limit)) { entry -> Entry(entry) }
+                    if (history.size > limit) item {
+                        OutlinedButton(onClick = { limit += 100 }) { Text("Show older alerts") }
+                    }
                 } else {
                     item {
                         Box(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(24.dp)).padding(20.dp)) {
@@ -136,7 +140,7 @@ class MainActivity : ComponentActivity() {
                                 Text("●   " + status, color = Fire, fontWeight = FontWeight.Bold)
                                 if (!access) {
                                     Heading("Hear each payment")
-                                    Note("Android grants access to all notifications, including private messages. Soundbox checks supported payment apps and UCO Bank SMS alerts. It saves only amounts, source, time and duplicate checks on this phone.")
+                                    Note("Android grants access to all notifications, including private messages. Soundbox checks supported payment apps and bank SMS alerts. It saves only amounts, source, time and duplicate checks on this phone.")
                                     Button(onClick = { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) },
                                         modifier = Modifier.fillMaxWidth()) { Text("Allow notification access") }
                                 } else {
@@ -205,7 +209,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.height(10.dp))
                         Note("Uses media volume and the current audio output. Disconnect headphones or Bluetooth to hear the phone speaker.")
                     }
-                    item { Note("Google Pay  ·  PhonePe  ·  Paytm  ·  UCO Bank SMS") }
+                    item { Note("Google Pay  ·  PhonePe  ·  Paytm  ·  Bank SMS including UCO") }
                 }
             }
         }
@@ -240,6 +244,7 @@ class MainActivity : ComponentActivity() {
 @Composable private fun Entry(entry: Store.Row) {
     Column(Modifier.fillMaxWidth(),verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Heading(entry.amount)
+        if (entry.uncertain) Text("Possible repeat · voice skipped", color = Fire)
         Note(entry.source + "  ·  " + entry.whenText)
         HorizontalDivider()
     }

@@ -9,5 +9,5 @@ sleep 4
 adb shell uiautomator dump /sdcard/soundbox.xml
 adb shell cat /sdcard/soundbox.xml | grep -o 'text="[^"]*"' | head -50 || true
 adb shell am instrument -w "$pkg.test/androidx.test.runner.AndroidJUnitRunner" | tee instrument.log
-grep -F 'OK (3 tests)' instrument.log
+grep -F 'OK (4 tests)' instrument.log
 adb shell cmd notification disallow_listener "$pkg/$pkg.PaymentListener"
